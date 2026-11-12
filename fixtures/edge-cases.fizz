@@ -1,0 +1,17 @@
+# Each line after a tricky one should still highlight normally.
+sql("UPDATE widgets SET weight = 0 -- reset")
+add_column("widgets", "after_comment", "text", {})
+sql(`UPDATE widgets SET weight = 1; -- done`)
+add_column("widgets", "after_backtick", "text", {})
+sql("UPDATE widgets SET weight = weight / 2 WHERE id > 1") # 1/2
+add_column("widgets", "after_slash", "text", {})
+sql("SELECT 1 /* block */ FROM widgets")
+sql("ALTER TABLE {{ .TableName }} ADD COLUMN x int")
+sql(`
+  {{ if eq .Dialect "postgres" }}
+  CREATE INDEX ON widgets (label); -- trailing comment
+  {{ end }}
+`)
+sql("SELECT \"Order\" FROM widgets -- with \"quotes\"")
+t.Column("a\"b", "text", {"null": true, size: 4})
+add_column("widgets", "label {{ .Suffix }}", "text", {})

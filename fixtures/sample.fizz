@@ -1,0 +1,29 @@
+# Widgets and their parts (made-up example)
+create_table("widgets") {
+    t.Column("id", "bigint", {primary: true})
+    t.Column("label", "text", {null: true})
+    t.Column("weight", "numeric", {"precision": 10, "scale": 2, "default": 1.50})
+    t.Column("serial", "uuid", {default_raw: "gen_random_uuid()"})
+    t.Column("enabled", "bool", {"default": false})
+    t.Column("made_at", "timestamptz", {default_raw: "now()"})
+    t.PrimaryKey("id", "label")
+    t.Index(["label", "serial"], {"unique": true, "name": "widgets_label_idx"})
+    t.ForeignKey("owner_id", {"owners": ["id"]}, {"on_delete": "cascade"})
+    t.DisableTimestamps()
+}
+
+add_column("widgets", "color", "string", {"size": 20, "after": "label"})
+add_index("widgets", "color", {})
+rename_column("widgets", "color", "colour")
+drop_table("gadgets")
+
+{{ if eq .Dialect "postgres" }}
+sql(`
+    -- keep names case-insensitive
+    CREATE UNIQUE INDEX widgets_label_key ON widgets (lower(label));
+    UPDATE widgets SET weight = 0 WHERE label = 'x' AND id > 10;
+`)
+{{ end }}
+
+sql("CREATE INDEX widgets_made_idx ON widgets (made_at) WHERE enabled")
+exec("echo \"done\"")

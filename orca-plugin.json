@@ -1,0 +1,36 @@
+{
+  "manifestVersion": 2,
+  "id": "fizz-syntax",
+  "name": "Fizz",
+  "version": "0.1.0",
+  "description": "Syntax highlighting for Fizz migration files (.fizz) from Buffalo's pop, with embedded SQL in sql(...) calls.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "data",
+  "contributes": {
+    "syntaxes": [
+      {
+        "id": "fizz",
+        "title": "Fizz",
+        "scopeName": "source.fizz",
+        "path": "syntaxes/grammar.tmLanguage.json",
+        "configuration": "syntaxes/language-configuration.json",
+        "extensions": [
+          ".fizz"
+        ]
+      },
+      {
+        "id": "fizz-embedded-sql",
+        "title": "SQL (embedded in Fizz)",
+        "scopeName": "source.fizz-embedded-sql",
+        "path": "third_party/vscode-sql/sql.tmLanguage.json"
+      }
+    ]
+  },
+  "license": "MIT",
+  "repository": "https://github.com/karazum/orca-fizz-syntax",
+  "author": {
+    "name": "Karlo"
+  }
+}

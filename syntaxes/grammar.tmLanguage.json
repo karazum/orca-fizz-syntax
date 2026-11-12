@@ -1,0 +1,425 @@
+{
+  "scopeName": "source.fizz",
+  "patterns": [
+    {
+      "include": "#template"
+    },
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#sql-call"
+    },
+    {
+      "include": "#column-call"
+    },
+    {
+      "include": "#commands"
+    },
+    {
+      "include": "#table-method"
+    },
+    {
+      "include": "#keys"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.fizz",
+          "match": "(#).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.fizz"
+            }
+          }
+        }
+      ]
+    },
+    "template": {
+      "name": "meta.embedded.template.fizz",
+      "begin": "\\{\\{-?",
+      "end": "-?\\}\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.fizz"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.fizz"
+        }
+      },
+      "patterns": [
+        {
+          "name": "keyword.control.template.fizz",
+          "match": "\\b(if|else|end|range|with|define|template|block|break|continue)\\b"
+        },
+        {
+          "name": "support.function.template.fizz",
+          "match": "\\b(eq|ne|lt|le|gt|ge|and|or|not|len|index|printf|print|println|html|js|urlquery|call|slice)\\b"
+        },
+        {
+          "name": "variable.other.member.template.fizz",
+          "match": "\\.[A-Za-z_]\\w*"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#constants"
+        }
+      ]
+    },
+    "string-escape": {
+      "name": "constant.character.escape.fizz",
+      "match": "\\\\\""
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.fizz",
+          "begin": "\"",
+          "end": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.fizz"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#template"
+            },
+            {
+              "include": "#string-escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.other.backtick.fizz",
+          "begin": "`",
+          "end": "`",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.fizz"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#template"
+            }
+          ]
+        }
+      ]
+    },
+    "sql-call": {
+      "patterns": [
+        {
+          "comment": "sql(`...`) / raw(`...`): a raw string cannot contain a backtick, so a SQL comment stops at the first one",
+          "begin": "\\b(sql|raw)\\s*(\\()\\s*(`)",
+          "end": "(`)",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.command.fizz"
+            },
+            "2": {
+              "name": "punctuation.section.arguments.begin.fizz"
+            },
+            "3": {
+              "name": "punctuation.definition.string.begin.fizz"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          },
+          "contentName": "meta.embedded.block.sql",
+          "patterns": [
+            {
+              "match": "(^[ \\t]+)?((--)[^`]*)",
+              "captures": {
+                "1": {
+                  "name": "punctuation.whitespace.comment.leading.sql"
+                },
+                "2": {
+                  "name": "comment.line.double-dash.sql"
+                },
+                "3": {
+                  "name": "punctuation.definition.comment.sql"
+                }
+              }
+            },
+            {
+              "include": "#sql-body"
+            }
+          ]
+        },
+        {
+          "comment": "sql(\"...\") / raw(\"...\"): a SQL comment stops at the first unescaped double quote",
+          "begin": "\\b(sql|raw)\\s*(\\()\\s*(\")",
+          "end": "(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.command.fizz"
+            },
+            "2": {
+              "name": "punctuation.section.arguments.begin.fizz"
+            },
+            "3": {
+              "name": "punctuation.definition.string.begin.fizz"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          },
+          "contentName": "meta.embedded.block.sql",
+          "patterns": [
+            {
+              "include": "#string-escape"
+            },
+            {
+              "match": "(^[ \\t]+)?((--)(?:\\\\\"|[^\"])*)",
+              "captures": {
+                "1": {
+                  "name": "punctuation.whitespace.comment.leading.sql"
+                },
+                "2": {
+                  "name": "comment.line.double-dash.sql"
+                },
+                "3": {
+                  "name": "punctuation.definition.comment.sql"
+                }
+              }
+            },
+            {
+              "include": "#sql-body"
+            }
+          ]
+        }
+      ]
+    },
+    "column-call": {
+      "comment": "Colors the column type: the 2nd argument of t.Column, the 3rd of add_column / change_column",
+      "patterns": [
+        {
+          "match": "\\b(t)(\\.)(Column)\\s*(\\()\\s*(\"(?:[^\"\\\\]|\\\\.)*\")\\s*(,)\\s*(\")((?:[^\"\\\\]|\\\\.)*)(\")",
+          "captures": {
+            "1": {
+              "name": "variable.language.table.fizz"
+            },
+            "2": {
+              "name": "punctuation.accessor.fizz"
+            },
+            "3": {
+              "name": "entity.name.function.method.fizz"
+            },
+            "4": {
+              "name": "punctuation.section.arguments.begin.fizz"
+            },
+            "5": {
+              "patterns": [
+                {
+                  "include": "#strings"
+                }
+              ]
+            },
+            "6": {
+              "name": "punctuation.separator.comma.fizz"
+            },
+            "7": {
+              "name": "punctuation.definition.string.begin.fizz"
+            },
+            "8": {
+              "name": "support.type.column.fizz"
+            },
+            "9": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          }
+        },
+        {
+          "match": "\\b(add_column|change_column)\\s*(\\()\\s*(\"(?:[^\"\\\\]|\\\\.)*\")\\s*(,)\\s*(\"(?:[^\"\\\\]|\\\\.)*\")\\s*(,)\\s*(\")((?:[^\"\\\\]|\\\\.)*)(\")",
+          "captures": {
+            "1": {
+              "name": "support.function.command.fizz"
+            },
+            "2": {
+              "name": "punctuation.section.arguments.begin.fizz"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#strings"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.separator.comma.fizz"
+            },
+            "5": {
+              "patterns": [
+                {
+                  "include": "#strings"
+                }
+              ]
+            },
+            "6": {
+              "name": "punctuation.separator.comma.fizz"
+            },
+            "7": {
+              "name": "punctuation.definition.string.begin.fizz"
+            },
+            "8": {
+              "name": "support.type.column.fizz"
+            },
+            "9": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          }
+        }
+      ]
+    },
+    "commands": {
+      "name": "support.function.command.fizz",
+      "match": "\\b(create_table|drop_table|rename_table|add_column|change_column|drop_column|rename_column|add_index|drop_index|rename_index|add_foreign_key|drop_foreign_key|sql|raw|exec)\\b(?=\\s*\\()"
+    },
+    "table-method": {
+      "match": "\\b(t)(\\.)(Column|Timestamp|Timestamps|DisableTimestamps|PrimaryKey|PrimaryKeys|Index|ForeignKey|ColumnNames|HasColumns)\\b",
+      "captures": {
+        "1": {
+          "name": "variable.language.table.fizz"
+        },
+        "2": {
+          "name": "punctuation.accessor.fizz"
+        },
+        "3": {
+          "name": "entity.name.function.method.fizz"
+        }
+      }
+    },
+    "keys": {
+      "patterns": [
+        {
+          "name": "meta.object-key.fizz",
+          "match": "(\"?)\\b(primary|null|default|default_raw|size|precision|scale|after|first|unique|name|on_delete|on_update|if_exists|match|timestamps)\\b(\\1)(?=\\s*:)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.fizz"
+            },
+            "2": {
+              "name": "support.type.property-name.fizz"
+            },
+            "3": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          }
+        },
+        {
+          "match": "(\")((?:[^\"\\\\]|\\\\.)*)(\")(?=\\s*:)",
+          "name": "meta.object-key.fizz",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.fizz"
+            },
+            "2": {
+              "name": "variable.other.property.fizz"
+            },
+            "3": {
+              "name": "punctuation.definition.string.end.fizz"
+            }
+          }
+        },
+        {
+          "match": "\\b([A-Za-z_][\\w-]*)(?=\\s*:)",
+          "captures": {
+            "1": {
+              "name": "variable.other.property.fizz"
+            }
+          }
+        }
+      ]
+    },
+    "constants": {
+      "name": "constant.language.fizz",
+      "match": "\\b(true|false|nil)\\b"
+    },
+    "numbers": {
+      "name": "constant.numeric.fizz",
+      "match": "(?<![\\w.])(?:\\d+\\.\\d+|\\.\\d+|\\d+)\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.fizz",
+      "match": "\\b(if|else|for|in|let|return|break|continue|fn|func)\\b"
+    },
+    "operators": {
+      "name": "keyword.operator.fizz",
+      "match": "==|!=|<=|>=|&&|\\|\\||~=|[-+*/<>!=~]"
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.comma.fizz",
+          "match": ","
+        },
+        {
+          "name": "punctuation.separator.key-value.fizz",
+          "match": ":"
+        },
+        {
+          "name": "punctuation.terminator.fizz",
+          "match": ";"
+        }
+      ]
+    },
+    "sql-body": {
+      "comment": "Rules ahead of the SQL grammar win ties at the same position. The SQL grammar's own '--' comment and '/.../' regexp regions would otherwise run past the closing delimiter of sql(...), since nested regions never check the outer end.",
+      "patterns": [
+        {
+          "include": "#template"
+        },
+        {
+          "name": "keyword.operator.math.sql",
+          "match": "/(?!\\*)"
+        },
+        {
+          "include": "source.fizz-embedded-sql"
+        }
+      ]
+    }
+  }
+}
