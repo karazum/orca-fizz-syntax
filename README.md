@@ -35,13 +35,14 @@ Syntax highlighting for Fizz migration files (`.fizz`), the migration DSL of Buf
 
 ## Install
 
-From a clone:
+Find **Fizz** in Orca's plugin catalog, or install it from the command line:
 
 ```sh
-orca plugin install /path/to/orca-fizz-syntax
+orca plugin install karazum/orca-fizz-syntax
 ```
 
-Or, while developing, `orca plugin dev load .`. Content-only plugins need no approval.
+It only adds highlighting and runs no code, so Orca installs it without asking for approval.
+To work on it from a clone, run `orca plugin dev load .`.
 
 ## Development
 
